@@ -24,7 +24,7 @@ lc-solve https://leetcode.com/problems/two-sum/
 lc-solve https://leetcode.com/problems/two-sum/ python3 > solution.md
 ```
 
-Rust is the default. The optional second argument accepts a LeetCode language name or slug. Set `OPENAI_MODEL` to override `gpt-4.1-mini` with another model supporting the Responses API.
+Rust is the default. The optional second argument accepts a LeetCode language name or slug. Set `OPENAI_MODEL` to override `gpt-6.2-sol` with another model supporting the Responses API.
 
 Only the problem slug is used from the URL. The title, HTML statement and selected starter snippet go to OpenAI with storage disabled. Keep your key private. No LeetCode login is needed. Premium problems are unsupported and LeetCode may block automated requests or change its GraphQL endpoint. Review and test generated code yourself. The CLI never runs or submits it.
 

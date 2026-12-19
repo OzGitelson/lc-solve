@@ -105,7 +105,7 @@ fn run() -> Result<(), String> {
         .ok()
         .filter(|s| !s.trim().is_empty())
         .ok_or("Set OPENAI_API_KEY first")?;
-    let model = env::var("OPENAI_MODEL").unwrap_or_else(|_| "gpt-4.1-mini".into());
+    let model = env::var("OPENAI_MODEL").unwrap_or_else(|_| "gpt-6.2-sol".into());
     let client = ureq::AgentBuilder::new()
         .redirects(0)
         .timeout(Duration::from_secs(120))
