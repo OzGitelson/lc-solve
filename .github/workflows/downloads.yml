@@ -1,0 +1,54 @@
+name: Desktop downloads
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            name: Mac-Apple-Silicon
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            name: Mac-Intel
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            name: Windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add ${{ matrix.target }}
+      - run: cargo test --locked
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - if: runner.os == 'macOS'
+        run: |
+          mkdir package
+          cp target/${{ matrix.target }}/release/lc-solve* package/
+          cp install.sh package/Install.command
+          cd package
+          sh Install.command
+          zip ../LC-Solve-${{ matrix.name }}.zip Install.command lc-solve lc-solve-app
+      - if: runner.os == 'Windows'
+        run: |
+          Copy-Item target/${{ matrix.target }}/release/*.exe .
+          Compress-Archive -Path lc-solve.exe,lc-solve-app.exe,Install.cmd -DestinationPath LC-Solve-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: '*.zip'
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" *.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "LC Solve $GITHUB_REF_NAME" --notes "Extract the ZIP, then double-click Install.command on Mac or Install.cmd on Windows. Requires your own OpenAI API key. Downloads are unsigned."
+        env:
+          GH_TOKEN: ${{ github.token }}
