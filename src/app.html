@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LC Solve</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#162f2a;font:16px/1.55 system-ui,sans-serif}
+header,main{width:min(700px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:26px 0 38px;font-size:20px;letter-spacing:-.6px}b i{background:#c8fa82;padding:7px 10px;border-radius:11px;margin-right:9px;font:bold 17px monospace}
+h1{font-size:clamp(31px,5vw,44px);line-height:1.15;letter-spacing:-1.8px;margin:0}
+p{color:#536560;margin:10px 0 25px}form,section{border:1px solid #dce2da;background:white;padding:clamp(18px,4vw,32px);border-radius:22px;box-shadow:0 5px 18px #12291906;margin-bottom:24px}
+label,button{font-weight:650;font-size:15px}input,select,button{border:1px solid #cfd8d0;padding:13px;border-radius:10px;color:inherit;font-family:inherit}
+input,select{display:block;font-size:16px;width:100%;background:#fafbf9;margin:7px 0 20px}button{cursor:pointer;background:transparent;padding:9px 15px}button:hover{background:#e9f5dd}
+:focus-visible{outline:3px solid #76bca4;outline-offset:2px}
+a{color:#14624e;font-size:14px}#solve{width:100%;background:#114d40;color:white;padding:15px;font-size:17px}#solve:hover{background:#196552}button:disabled{opacity:.6;cursor:wait}
+small{display:block;font-size:13px;color:#52615b;margin:-10px 0 21px}
+#status{color:#993516;margin:12px 0 0}#status:empty{display:none}
+h2{margin:0;font-size:21px}pre{overflow:auto;padding:20px;background:#102e29;color:#dbffce;border-radius:12px;font:14px/1.65 monospace}article{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:18px}footer{text-align:center;font-size:13px;color:#5d6e65;padding-bottom:32px}
+</style>
+<header><b><i>&lt;/&gt;</i> LC Solve</b><button id="quit">Quit app</button></header>
+<main>
+<h1>Solve a LeetCode problem</h1>
+<p>Get working code and a step-by-step explanation of the approach.</p>
+<form autocomplete="off">
+<label for="link">Problem link</label>
+<input id="link" type="url" required placeholder="https://leetcode.com/problems/two-sum/" autofocus>
+<label for="language">Solution language</label>
+<select id="language"><option value="rust">Rust</option><option value="python3">Python 3</option><option>JavaScript</option><option>TypeScript</option><option>Java</option><option value="cpp">C++</option><option value="csharp">C#</option><option>Go</option><option>Swift</option><option>Kotlin</option><option>C</option><option>Ruby</option></select>
+<div class="row"><label for="key">OpenAI API key</label><a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">Get a key ↗</a></div>
+<input id="key" type="password" autocomplete="new-password" required placeholder="Paste your key here">
+<small>LC Solve keeps your key in this tab only. OpenAI charges separately for API usage.</small>
+<button id="solve">Solve problem →</button>
+<div id="status" role="alert"></div>
+</form>
+<section hidden><div class="row"><h2>Solution</h2><button id="copy">Copy code</button></div><article></article></section>
+<footer>GPT-6.2 Sol · Review and test generated code before submitting.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), form=$('form'), result=$('section'), statusBox=$('#status'), solve=$('#solve'), copy=$('#copy')
+const post=(path,data)=>fetch(path,{method:'POST',headers:{'X-Session':'SESSION_TOKEN','Content-Type':'application/json'},body:JSON.stringify(data)})
+let code=''
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(solve.disabled)return
+ solve.disabled=true;solve.textContent='Solving…';statusBox.textContent='';result.hidden=true
+ try{
+ const res=await post('/solve',{link:$('#link').value.trim(),language:$('#language').value,key:$('#key').value.trim()})
+ const text=await res.text()
+ if(!res.ok){statusBox.textContent=text;return}
+ const article=$('article');article.replaceChildren();code=''
+ text.split(/^`{3}[^\n]*$/gm).forEach((part,i)=>{
+ if(i%2){
+ const pre=document.createElement('pre');pre.textContent=part.trim();article.append(pre);code ||= pre.textContent
+ }else article.append(document.createTextNode(part.replace(/^#{1,6} /gm,'').replaceAll('**','').trim()))
+ })
+ copy.hidden=!code;copy.textContent='Copy code';result.hidden=false;result.scrollIntoView({behavior:'smooth'})
+ }catch{statusBox.textContent='Session ended. Reopen LC Solve to try again.'}
+ finally{solve.disabled=false;solve.textContent='Solve problem →'}
+}
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(code);copy.textContent='Copied!'}catch{copy.textContent='Select the code to copy it manually'}}
+$('#quit').onclick=async()=>{
+ $('#key').value='';document.querySelector('main').textContent='LC Solve is closed. You can close this tab.';$('#quit').remove()
+ await post('/quit').catch(()=>{})
+}
+</script>
+</html>
