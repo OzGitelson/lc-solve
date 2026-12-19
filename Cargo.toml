@@ -1,0 +1,10 @@
+[package]
+name = "lc-solve"
+version = "0.1.0"
+edition = "2021"
+description = "Generate a solution for a public LeetCode problem using OpenAI"
+
+[dependencies]
+serde_json = "1"
+ureq = "2.12"
+url = "2"
